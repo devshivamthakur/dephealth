@@ -1,0 +1,12 @@
+{
+  "_meta": {"hash": {"sha256": "x"}, "pipfile-spec": 6, "requires": {"python_version": "3.12"}},
+  "default": {
+    "requests": {"hashes": [], "index": "pypi", "version": "==2.32.3"},
+    "certifi": {"hashes": [], "version": "==2024.7.4"},
+    "urllib3": {"hashes": [], "version": "==2.2.2"},
+    "mylib": {"editable": true, "path": "./libs/mylib"}
+  },
+  "develop": {
+    "pytest": {"hashes": [], "version": "==8.3.2"}
+  }
+}

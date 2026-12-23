@@ -1,0 +1,131 @@
+name: dephealth
+description: Gate pull requests on maintenance and takeover risk in your Python, JavaScript and Rust dependencies.
+branding:
+  icon: activity
+  color: orange
+
+inputs:
+  lockfile:
+    description: >-
+      Lockfiles or directories, space-separated. Empty = every supported lockfile in the repo
+      root (one per ecosystem: Python, JavaScript and Rust lockfiles are all scanned together).
+    default: ""
+  policy:
+    description: Policy file. Empty = dephealth.toml or [tool.dephealth] in pyproject.toml.
+    default: ""
+  fail-on:
+    description: Override the policy's fail_on (fail, warn or never).
+    default: ""
+  comment:
+    description: Post or update a summary comment on the pull request.
+    default: "true"
+  github-token:
+    description: Token for GitHub GraphQL reads and the PR comment.
+    default: ${{ github.token }}
+  python-version:
+    default: "3.12"
+
+outputs:
+  exit-code:
+    description: 0 when the policy passed, 1 when it failed, 2 on error.
+    value: ${{ steps.scan.outputs.exit-code }}
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: ${{ inputs.python-version }}
+
+    - name: Install dephealth
+      shell: bash
+      run: pip install --quiet "${{ github.action_path }}"
+
+    - name: Cache API responses
+      uses: actions/cache@v4
+      with:
+        path: ${{ runner.temp }}/dephealth-cache
+        # Rolling cache: entries carry their own expiry, so always restore the latest and save anew.
+        key: dephealth-${{ github.run_id }}
+        restore-keys: dephealth-
+
+    - name: Scan
+      id: scan
+      shell: bash
+      env:
+        GITHUB_TOKEN: ${{ inputs.github-token }}
+        DEPHEALTH_CACHE_DIR: ${{ runner.temp }}/dephealth-cache
+        LOCKFILE: ${{ inputs.lockfile }}
+        POLICY: ${{ inputs.policy }}
+        FAIL_ON: ${{ inputs.fail-on }}
+        BASE_REF: ${{ github.base_ref }}
+      run: |
+        set +e
+        args=()
+        read -r -a locks <<< "${LOCKFILE:-.}"
+        [ -n "$POLICY" ] && args+=(--policy "$POLICY")
+        [ -n "$FAIL_ON" ] && args+=(--fail-on "$FAIL_ON")
+
+        # On pull requests, compare license metadata against the base branch's lockfiles.
+        # Each base copy keeps its path, because the parser reads the manifest beside it.
+        if [ -n "$BASE_REF" ]; then
+          git fetch --quiet --depth=1 origin "$BASE_REF" 2>/dev/null
+          base_root="$RUNNER_TEMP/dephealth-base"
+          python - "${locks[@]}" <<'PY' > "$RUNNER_TEMP/dephealth-locks.txt" 2>/dev/null
+        import sys, pathlib
+        from dephealth import lockfiles
+        for arg in sys.argv[1:]:
+            p = pathlib.Path(arg)
+            for lock in (lockfiles.discover_all(p) if p.is_dir() else [p]):
+                print(lock)
+        PY
+          while IFS= read -r resolved; do
+            rel="${resolved#./}"
+            mkdir -p "$base_root/$(dirname "$rel")"
+            base="$base_root/$rel"
+            if git show "origin/$BASE_REF:$rel" > "$base" 2>/dev/null; then
+              args+=(--baseline "$base")
+              # Copy the base branch's manifest too, so direct deps resolve the same way.
+              for m in pyproject.toml Pipfile package.json; do
+                git show "origin/$BASE_REF:$(dirname "$rel")/$m" > "$base_root/$(dirname "$rel")/$m" 2>/dev/null \
+                  || rm -f "$base_root/$(dirname "$rel")/$m"
+              done
+            fi
+          done < "$RUNNER_TEMP/dephealth-locks.txt"
+        fi
+
+        dephealth scan "${locks[@]}" "${args[@]}" --format markdown \
+          -o "$RUNNER_TEMP/dephealth-report.html" > "$RUNNER_TEMP/dephealth-comment.md"
+        code=$?
+        cat "$RUNNER_TEMP/dephealth-comment.md" >> "$GITHUB_STEP_SUMMARY"
+        echo "exit-code=$code" >> "$GITHUB_OUTPUT"
+
+    - name: Upload HTML report
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: dephealth-report
+        path: ${{ runner.temp }}/dephealth-report.html
+        if-no-files-found: ignore
+
+    - name: Comment on pull request
+      if: inputs.comment == 'true' && github.event_name == 'pull_request'
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.github-token }}
+        PR: ${{ github.event.pull_request.number }}
+        REPO: ${{ github.repository }}
+      run: |
+        body="$RUNNER_TEMP/dephealth-comment.md"
+        [ -s "$body" ] || exit 0
+        existing=$(gh api "repos/$REPO/issues/$PR/comments" --paginate \
+          --jq '.[] | select(.body | startswith("<!-- dephealth-report -->")) | .id' | head -1)
+        if [ -n "$existing" ]; then
+          gh api -X PATCH "repos/$REPO/issues/comments/$existing" -F body=@"$body" > /dev/null
+        else
+          gh api -X POST "repos/$REPO/issues/$PR/comments" -F body=@"$body" > /dev/null
+        fi
+
+    - name: Apply policy verdict
+      shell: bash
+      run: exit ${{ steps.scan.outputs.exit-code }}

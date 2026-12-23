@@ -1,0 +1,23 @@
+lock-version = "1.0"
+created-by = "uv"
+requires-python = ">=3.11"
+
+[[packages]]
+name = "app"
+directory = { path = ".", editable = true }
+
+[[packages]]
+name = "requests"
+version = "2.32.3"
+index = "https://pypi.org/simple"
+dependencies = [{ name = "certifi" }, { name = "urllib3" }]
+
+[[packages]]
+name = "certifi"
+version = "2024.7.4"
+index = "https://pypi.org/simple"
+
+[[packages]]
+name = "urllib3"
+version = "2.2.2"
+index = "https://pypi.org/simple"

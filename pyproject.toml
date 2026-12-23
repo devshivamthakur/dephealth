@@ -1,0 +1,49 @@
+[build-system]
+requires = ["hatchling>=1.24"]
+build-backend = "hatchling.build"
+
+[project]
+name = "dephealth"
+version = "0.1.0"
+description = "Find the dependencies in your lockfile (Python, JavaScript, Rust) that are at risk of abandonment or takeover — maintenance risk, not CVEs."
+readme = "README.md"
+license = "Apache-2.0"
+requires-python = ">=3.11"
+# No runtime dependencies: stdlib only (tomllib, sqlite3, urllib, concurrent.futures).
+dependencies = []
+keywords = ["supply-chain", "dependencies", "security", "ci", "lockfile", "bus-factor", "npm", "pypi", "cargo", "pnpm"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "Programming Language :: Python :: 3",
+  "Topic :: Security",
+  "Topic :: Software Development :: Quality Assurance",
+]
+
+[project.urls]
+Homepage = "https://github.com/devshivamthakur/dephealth"
+Issues = "https://github.com/devshivamthakur/dephealth/issues"
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.6"]
+
+[project.scripts]
+dephealth = "dephealth.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/dephealth"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
+
+[tool.ruff.lint.per-file-ignores]
+"src/dephealth/report.py" = ["E501"]  # embedded HTML/CSS/JS template

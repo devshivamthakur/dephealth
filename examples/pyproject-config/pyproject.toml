@@ -1,0 +1,12 @@
+# dephealth reads [tool.dephealth] from pyproject.toml when there is no dephealth.toml.
+[project]
+name = "my-service"
+version = "1.0.0"
+dependencies = ["httpx>=0.27"]
+
+[tool.dephealth]
+fail_on = "fail"
+direct_only = true   # start by gating only what you chose directly
+
+[tool.dephealth.signals.release_drought]
+fail_months = 36

@@ -1,0 +1,25 @@
+# .github/workflows/dephealth.yml — copy into your repository.
+name: Dependency health
+
+on:
+  pull_request:
+    paths: ["uv.lock", "poetry.lock", "pdm.lock", "pylock*.toml", "Pipfile.lock", "requirements*.txt",
+            "package-lock.json", "yarn.lock", "pnpm-lock.yaml", "package.json",
+            "Cargo.lock", "dephealth.toml", "pyproject.toml"]
+  schedule:
+    - cron: "0 6 * * 1"   # weekly, catches decay that happens without a PR
+
+permissions:
+  contents: read
+  pull-requests: write    # to post the summary comment
+
+jobs:
+  dephealth:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # lets the action compare licenses against the base branch lockfile
+      - uses: devshivamthakur/dephealth@v0.1
+        with:
+          lockfile: uv.lock

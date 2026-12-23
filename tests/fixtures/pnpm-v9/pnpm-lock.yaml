@@ -1,0 +1,98 @@
+lockfileVersion: '9.0'
+
+settings:
+  autoInstallPeers: true
+  excludeLinksFromLockfile: false
+
+importers:
+
+  .:
+    dependencies:
+      express:
+        specifier: ^4.19.2
+        version: 4.19.2
+      react-dom:
+        specifier: ^18.3.1
+        version: 18.3.1(react@18.3.1)
+      strip:
+        specifier: npm:strip-ansi@^6.0.1
+        version: strip-ansi@6.0.1
+    devDependencies:
+      '@types/node':
+        specifier: ^20.14.0
+        version: 20.14.2
+
+  packages/ui:
+    dependencies:
+      shared:
+        specifier: workspace:*
+        version: link:../shared
+      react:
+        specifier: ^18.3.1
+        version: 18.3.1
+
+packages:
+
+  '@types/node@20.14.2':
+    resolution: {integrity: sha512-aaa}
+
+  ansi-regex@5.0.1:
+    resolution: {integrity: sha512-bbb}
+    engines: {node: '>=8'}
+
+  debug@2.6.9:
+    resolution: {integrity: sha512-ccc}
+
+  express@4.19.2:
+    resolution: {integrity: sha512-ddd}
+    engines: {node: '>= 0.10.0'}
+
+  fsevents@2.3.3:
+    resolution: {integrity: sha512-eee}
+    engines: {node: ^8.16.0 || ^10.6.0 || >=11.0.0}
+    os: [darwin]
+
+  ms@2.0.0:
+    resolution: {integrity: sha512-fff}
+
+  react-dom@18.3.1:
+    resolution: {integrity: sha512-ggg}
+    peerDependencies:
+      react: ^18.3.1
+
+  react@18.3.1:
+    resolution: {integrity: sha512-hhh}
+
+  strip-ansi@6.0.1:
+    resolution: {integrity: sha512-iii}
+
+snapshots:
+
+  '@types/node@20.14.2': {}
+
+  ansi-regex@5.0.1: {}
+
+  debug@2.6.9:
+    dependencies:
+      ms: 2.0.0
+
+  express@4.19.2:
+    dependencies:
+      debug: 2.6.9
+    optionalDependencies:
+      fsevents: 2.3.3
+
+  fsevents@2.3.3:
+    optional: true
+
+  ms@2.0.0: {}
+
+  react-dom@18.3.1(react@18.3.1):
+    dependencies:
+      react: 18.3.1
+
+  react@18.3.1: {}
+
+  strip-ansi@6.0.1:
+    dependencies:
+      ansi-regex: 5.0.1

@@ -1,0 +1,25 @@
+# A strict policy for a production service: warnings fail the build too,
+# and a few packages known to be finished are exempt from the "quiet" signals.
+fail_on = "warn"
+
+# Small, stable utilities that rarely need a release.
+settled = ["six", "sniffio", "typing-extensions"]
+
+# Vendored or internal packages we don't want evaluated.
+ignore = ["my-internal-lib"]
+
+[signals.release_drought]
+warn_months = 9
+fail_months = 18
+
+[signals.bus_factor]
+fail_below = 2
+min_monthly_downloads = 100_000   # fail sooner: anything moderately popular
+
+# A relicense is always a blocker for us.
+[signals.license_change]
+level = "fail"
+
+# This one is tracked separately by the platform team.
+[overrides.legacy-sdk.archived_or_yanked]
+level = "warn"

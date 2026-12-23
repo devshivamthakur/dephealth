@@ -1,0 +1,50 @@
+lockfileVersion: 5.4
+
+importers:
+
+  .:
+    specifiers:
+      '@babel/core': ^7.22.0
+      react-dom: ^18.2.0
+    dependencies:
+      react-dom: 18.2.0_react@18.2.0
+    devDependencies:
+      '@babel/core': 7.22.0
+
+  packages/lib:
+    specifiers:
+      react: ^18.2.0
+      local: link:../local
+    dependencies:
+      react: 18.2.0
+      local: link:../local
+
+packages:
+
+  /@babel/core/7.22.0:
+    resolution: {integrity: sha512-kkk}
+    engines: {node: '>=6.9.0'}
+    dependencies:
+      '@babel/types': 7.22.4
+    dev: true
+
+  /@babel/types/7.22.4:
+    resolution: {integrity: sha512-lll}
+    dev: true
+
+  /react-dom/18.2.0_react@18.2.0:
+    resolution: {integrity: sha512-mmm}
+    peerDependencies:
+      react: ^18.2.0
+    dependencies:
+      react: 18.2.0
+      scheduler: 0.23.0
+    dev: false
+
+  /react/18.2.0:
+    resolution: {integrity: sha512-nnn}
+    dev: false
+
+  /scheduler/0.23.0:
+    resolution: {integrity: sha512-ooo}
+    dev: false

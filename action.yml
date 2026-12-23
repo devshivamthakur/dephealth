@@ -1,4 +1,4 @@
-name: dephealth
+name: dephealth scan
 description: Gate pull requests on maintenance and takeover risk in your Python, JavaScript and Rust dependencies.
 branding:
   icon: activity

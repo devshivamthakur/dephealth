@@ -1,5 +1,7 @@
 # dephealth
 
+[![PyPI](https://img.shields.io/pypi/v/dephealth-scan)](https://pypi.org/project/dephealth-scan/)
+
 **Which of your dependencies is one exhausted maintainer away from trouble?**
 
 `dephealth` reads your Python, JavaScript or Rust lockfile, walks the full resolved tree, and

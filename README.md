@@ -35,10 +35,11 @@ $ dephealth scan
 ## Install
 
 ```bash
-pip install dephealth        # or: uv tool install dephealth / pipx install dephealth
+pipx install dephealth-scan       # or: uv tool install dephealth-scan / pip install dephealth-scan
 ```
 
-Requires Python 3.11+. Until it is published to PyPI, install from a checkout with `pip install .`.
+Requires Python 3.11+. The package is called `dephealth-scan` on PyPI (the name `dephealth` belongs
+to an unrelated project). The command it installs is `dephealth`.
 
 ## Use
 
@@ -254,6 +255,19 @@ uv run ruff check src tests
 
 The tests are fully offline. Contributions are welcome. The most valuable is a fourth ecosystem, such as Go
 (`go.sum`) or Java (Maven, Gradle), and whoever adds an ecosystem becomes a co-maintainer.
+
+## Releasing
+
+Publishing a GitHub Release runs [`release.yml`](.github/workflows/release.yml), which tests,
+builds and uploads the package to PyPI as `dephealth-scan` through
+[Trusted Publishing](https://docs.pypi.org/trusted-publishers/), so no PyPI token is stored
+anywhere. To cut a release:
+
+1. Bump `version` in `pyproject.toml` and commit.
+2. Tag it (`git tag v0.2.0 && git push origin v0.2.0`) and publish a GitHub Release for the tag.
+
+The one-time PyPI setup is a trusted publisher for owner `devshivamthakur`, repository
+`dephealth`, workflow `release.yml` and environment `pypi`.
 
 ## License
 

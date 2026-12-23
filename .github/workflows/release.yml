@@ -1,0 +1,51 @@
+name: Publish to PyPI
+
+# Uses PyPI Trusted Publishing: PyPI trusts this workflow directly through OpenID Connect,
+# so no PyPI password or API token is stored anywhere. The one-time PyPI setup is described
+# under "Releasing" in the README.
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - name: Test before publishing
+        run: |
+          uv venv
+          uv pip install -e '.[dev]'
+          uv run --no-sync pytest -q
+      - name: Build sdist and wheel
+        run: uv build
+      - name: Smoke-test the wheel in a clean environment
+        run: |
+          uv venv /tmp/smoke
+          uv pip install --python /tmp/smoke/bin/python dist/*.whl
+          /tmp/smoke/bin/dephealth --version
+          /tmp/smoke/bin/dephealth tree tests/fixtures/uv.lock
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/project/dephealth-scan/
+    permissions:
+      id-token: write  # required for Trusted Publishing
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1

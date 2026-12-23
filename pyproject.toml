@@ -3,7 +3,7 @@ requires = ["hatchling>=1.24"]
 build-backend = "hatchling.build"
 
 [project]
-name = "dephealth"
+name = "dephealth-scan"
 version = "0.1.0"
 description = "Find the dependencies in your lockfile (Python, JavaScript, Rust) that are at risk of abandonment or takeover — maintenance risk, not CVEs."
 readme = "README.md"
